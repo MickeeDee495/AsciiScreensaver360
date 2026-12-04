@@ -1,0 +1,9 @@
+Release/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.xex
+*.xpr
+*.ini
+*.log
