@@ -1032,7 +1032,12 @@ static void RunScreensaver()
                     if (intensity < 0.16f) continue;
 
                     unsigned char ar, ag, ab;
-                    if (g_cfg.color == 0 || g_cfg.color == 3)
+                    if (g_cfg.color == 0)
+                    {
+                        float hue = fmodf(nx * 360.0f + (1.0f - norm) * 120.0f + animTime * 45.0f, 360.0f);
+                        HsvToRgb(hue, 0.95f, 1.0f, ar, ag, ab);
+                    }
+                    else if (g_cfg.color == 3)
                     {
                         // Classic Northern Lights: emerald green bottom -> cyan mid -> violet/magenta top
                         float hue = 128.0f + (1.0f - norm) * 165.0f + 22.0f * sinf(animTime * 0.5f + nx * 3.0f);
@@ -1133,7 +1138,12 @@ static void RunScreensaver()
                             if (dy > 0.15f && ((r + (int)(animTime * 1.5f)) % 3 == 0)) continue;
                             float t = (dy + 1.0f) * 0.5f;
                             unsigned char sr, sgC, sb;
-                            if (g_cfg.color == 0 || g_cfg.color == 2)
+                            if (g_cfg.color == 0)
+                            {
+                                float hue = fmodf(t * 180.0f + animTime * 45.0f, 360.0f);
+                                HsvToRgb(hue, 0.95f, 1.0f, sr, sgC, sb);
+                            }
+                            else if (g_cfg.color == 2)
                             {
                                 float hue = 52.0f * sunVis - t * 48.0f;
                                 HsvToRgb(hue, 0.95f, 1.0f, sr, sgC, sb);
@@ -1174,7 +1184,9 @@ static void RunScreensaver()
                     if (inGlint)
                     {
                         float gf = 1.0f - (distFromCenter / glintHalfW);
-                        if (g_cfg.color == 0 || g_cfg.color == 2)
+                        if (g_cfg.color == 0)
+                            HsvToRgb(fmodf(depth * 180.0f + animTime * 45.0f, 360.0f), 0.92f, 1.0f, wr, wg, wb);
+                        else if (g_cfg.color == 2)
                             HsvToRgb(48.0f * sunVis - depth * 32.0f, 0.92f, 1.0f, wr, wg, wb);
                         else
                         {
@@ -1355,7 +1367,8 @@ static void RunScreensaver()
                         if (dy > 0.15f && ((r + (int)(animTime * 1.5f)) % 3 == 0)) continue;
                         float t = (dy + 1.0f) * 0.5f;
                         unsigned char sr, sgC, sb;
-                        if (g_cfg.color == 0 || g_cfg.color == 2) HsvToRgb(52.0f - t * 62.0f, 0.95f, 1.0f, sr, sgC, sb);
+                        if (g_cfg.color == 0) HsvToRgb(fmodf(t * 180.0f + animTime * 45.0f, 360.0f), 0.95f, 1.0f, sr, sgC, sb);
+                        else if (g_cfg.color == 2) HsvToRgb(52.0f - t * 62.0f, 0.95f, 1.0f, sr, sgC, sb);
                         else { DWORD cs = (DWORD)r; PickTrailColor(g_cfg.color, cs, sr, sgC, sb); }
                         ATG::Console::ScreenGlyph sg = { px, py, 1.00f, MakeLitColor(sr, sgC, sb, 1.0f - t * 0.15f, t < 0.22f), (d2 < 0.72f) ? '#' : ((d2 < 0.90f) ? '=' : ':'), 0 };
                         frameGlyphs.push_back(sg);
@@ -1377,7 +1390,8 @@ static void RunScreensaver()
                     if (inG)
                     {
                         float gf = 1.0f - (dC / gW);
-                        if (g_cfg.color == 0 || g_cfg.color == 2) HsvToRgb(48.0f - depth * 38.0f, 0.92f, 1.0f, wr, wg, wb);
+                        if (g_cfg.color == 0) HsvToRgb(fmodf(depth * 180.0f + animTime * 45.0f, 360.0f), 0.92f, 1.0f, wr, wg, wb);
+                        else if (g_cfg.color == 2) HsvToRgb(48.0f - depth * 38.0f, 0.92f, 1.0f, wr, wg, wb);
                         else { DWORD cs = (DWORD)r; PickTrailColor(g_cfg.color, cs, wr, wg, wb); }
                         br = 0.45f + gf * 0.55f;
                         ch = (gf > 0.7f && wv > 0.3f) ? '*' : ((wv > 0.0f) ? '=' : '~');
